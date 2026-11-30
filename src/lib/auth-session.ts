@@ -428,27 +428,43 @@ function start() {
       return;
     }
     const uid = u.uid;
-    const cachedRole = readItem<UserRole>(`misi-role-${uid}`, "siswa");
-    const baseSession: SessionUser = {
+    const cachedRole = readItem<UserRole | null>(`misi-role-${uid}`, null);
+    const fallbackRole: UserRole = cachedRole === "guru" ? "guru" : "siswa";
+    const fallbackKelas = readItem<string>(`misi-kelas-${uid}`, "XI");
+
+    const buildSession = (role: UserRole, kelas: string, name?: string): SessionUser => ({
       uid,
-      name: u.displayName ?? u.email?.split("@")[0] ?? "Siswa",
+      name: name || u.displayName || u.email?.split("@")[0] || "Siswa",
       email: u.email ?? "",
-      kelas: readItem<string>(`misi-kelas-${uid}`, "XI"),
-      role: cachedRole === "guru" ? "guru" : "siswa",
+      kelas,
+      role,
       photoURL: u.photoURL ?? null,
       provider: "firebase",
-    };
-    setSession(baseSession);
+    });
+
+    if (cachedRole !== null) {
+      setSession(buildSession(fallbackRole, fallbackKelas));
+    }
 
     // Sinkronkan peran & profil dari Firestore agar role selalu konsisten lintas perangkat
     void loadCloudProg(uid).then((doc) => {
-      if (!doc || current?.uid !== uid) return;
-      const cloudRole: UserRole = doc.role === "guru" ? "guru" : baseSession.role;
-      const cloudKelas = doc.kelas || baseSession.kelas;
-      if (cloudRole !== current.role || cloudKelas !== current.kelas) {
-        writeItem(`misi-role-${uid}`, cloudRole);
-        writeItem(`misi-kelas-${uid}`, cloudKelas);
-        setSession({ ...current, role: cloudRole, kelas: cloudKelas });
+      if (auth?.currentUser?.uid !== uid) return;
+      const latestCached = readItem<UserRole | null>(`misi-role-${uid}`, null);
+      const effectiveFallback: UserRole =
+        latestCached === "guru" || (current?.uid === uid && current.role === "guru")
+          ? "guru"
+          : fallbackRole;
+      const cloudRole: UserRole = doc?.role === "guru" ? "guru" : effectiveFallback;
+      const cloudKelas = doc?.kelas || fallbackKelas;
+      writeItem(`misi-role-${uid}`, cloudRole);
+      writeItem(`misi-kelas-${uid}`, cloudKelas);
+      if (
+        !current ||
+        current.uid !== uid ||
+        cloudRole !== current.role ||
+        cloudKelas !== current.kelas
+      ) {
+        setSession(buildSession(cloudRole, cloudKelas, doc?.name));
       }
     });
   });
@@ -510,6 +526,27 @@ export async function sessionSignIn(email: string, pass: string): Promise<string
 
   const err = await signInWithEmail(mail, pass);
   if (err) return err;
+
+  // Tunggu peran & profil dari Firestore sebelum redirect agar akun Guru langsung menuju /guru
+  const u = auth?.currentUser;
+  if (u) {
+    const doc = await loadCloudProg(u.uid);
+    const cachedRole = readItem<UserRole | null>(`misi-role-${u.uid}`, null);
+    const cloudRole: UserRole =
+      doc?.role === "guru" ? "guru" : cachedRole === "guru" ? "guru" : "siswa";
+    const cloudKelas = doc?.kelas || readItem<string>(`misi-kelas-${u.uid}`, "XI");
+    writeItem(`misi-role-${u.uid}`, cloudRole);
+    writeItem(`misi-kelas-${u.uid}`, cloudKelas);
+    setSession({
+      uid: u.uid,
+      name: doc?.name || u.displayName || u.email?.split("@")[0] || "Siswa",
+      email: u.email ?? mail,
+      kelas: cloudKelas,
+      role: cloudRole,
+      photoURL: u.photoURL ?? null,
+      provider: "firebase",
+    });
+  }
   return null;
 }
 
@@ -585,9 +622,15 @@ export async function sessionSignUp(
       quizAttempts: 0,
       activity: [],
     });
-    if (current?.uid === uid) {
-      setSession({ ...current, role, kelas: resolvedKelas, name: name.trim() });
-    }
+    setSession({
+      uid,
+      name: name.trim(),
+      email: mail,
+      kelas: resolvedKelas,
+      role,
+      photoURL: auth?.currentUser?.photoURL ?? null,
+      provider: "firebase",
+    });
   }
   return null;
 }
@@ -595,7 +638,28 @@ export async function sessionSignUp(
 export async function sessionGoogle(): Promise<string | null> {
   if (isDemoMode)
     return "Login Google hanya tersedia pada mode Firebase. Gunakan akun demo lokal.";
-  return signInWithGoogle();
+  const err = await signInWithGoogle();
+  if (err) return err;
+  const u = auth?.currentUser;
+  if (u) {
+    const doc = await loadCloudProg(u.uid);
+    const cachedRole = readItem<UserRole | null>(`misi-role-${u.uid}`, null);
+    const cloudRole: UserRole =
+      doc?.role === "guru" ? "guru" : cachedRole === "guru" ? "guru" : "siswa";
+    const cloudKelas = doc?.kelas || readItem<string>(`misi-kelas-${u.uid}`, "XI");
+    writeItem(`misi-role-${u.uid}`, cloudRole);
+    writeItem(`misi-kelas-${u.uid}`, cloudKelas);
+    setSession({
+      uid: u.uid,
+      name: doc?.name || u.displayName || u.email?.split("@")[0] || "Siswa",
+      email: u.email ?? "",
+      kelas: cloudKelas,
+      role: cloudRole,
+      photoURL: u.photoURL ?? null,
+      provider: "firebase",
+    });
+  }
+  return null;
 }
 
 export async function sessionSignOut(): Promise<void> {

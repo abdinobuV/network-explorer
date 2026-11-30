@@ -97,6 +97,11 @@ function schedulePush(uid: string) {
 
 async function pushNow(uid: string) {
   const session = getSession();
+  // Guru tidak mengerjakan tugas siswa & tidak boleh masuk leaderboard siswa.
+  if (session?.role === "guru") {
+    setSync("saved");
+    return;
+  }
   const xpVal = totalXp(state);
   const result = await saveCloudProg(uid, {
     xp: xpVal,
@@ -107,10 +112,9 @@ async function pushNow(uid: string) {
     name: session?.name,
     email: session?.email,
     kelas: session?.kelas,
-    role: session?.role ?? "siswa",
   });
-  // Ikut perbarui koleksi leaderboard ringkas (khusus siswa — guru tidak ikut papan peringkat)
-  if (session && session.role !== "guru") {
+  // Ikut perbarui koleksi leaderboard ringkas (khusus siswa — guru sudah return di atas)
+  if (session) {
     const stages = stageCount(state);
     const anon = readItem<boolean>(`misi-lb-anon-${uid}`, false);
     void saveCloudLeaderboard(uid, {
