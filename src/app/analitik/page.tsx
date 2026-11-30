@@ -58,6 +58,9 @@ export default function AnalitikPage() {
   const { data, setTrackingConsent, resetAnalytics, certification } = useLearningAnalytics();
 
   const [useSamplePreview, setUseSamplePreview] = useState(false);
+  const [sectionTab, setSectionTab] = useState<"ringkasan" | "grafik" | "prediksi" | "jejak">(
+    "ringkasan",
+  );
   // Guru langsung melihat Analitik Kelas (tidak mengerjakan tugas siswa);
   // Siswa hanya melihat Analitik Pribadinya sendiri (Access Control).
   const effectiveView: "siswa" | "guru" = isGuru ? "guru" : "siswa";
@@ -121,14 +124,14 @@ export default function AnalitikPage() {
             <PageHeader
               chapter={
                 isGuru
-                  ? "Pert-13 · Analitik Kelas Khusus Pendidik"
-                  : "Pert-13 · Learning Analytics & Adaptive Learning"
+                  ? "Analitik Kelas · Khusus Pendidik"
+                  : "Learning Analytics & Feedback Personal"
               }
               title={isGuru ? "Analitik Kelas & Diagnosis Soal" : "Dashboard Learning Analytics"}
               lead={
                 isGuru
-                  ? "Tinjauan agregat perkembangan kelas, analisis butir soal tersulit, dan indikasi kontekstual tanpa pelabelan untuk mendukung keputusan pedagogis guru."
-                  : "Mengumpulkan, mengukur, dan menginterpretasikan jejak belajar digital pribadimu untuk membantu keputusan pembelajaran — bukan sekadar menampilkan nilai akhir."
+                  ? "Pantau perkembangan kelas, temukan butir soal tersulit, dan rancang tindak lanjut pendampingan secara cepat."
+                  : "Lihat perkembangan nilaimu, temukan konsep yang masih lemah, dan dapatkan feedback langkah belajar berikutnya secara otomatis."
               }
               meta={
                 isGuru ? (
@@ -152,7 +155,7 @@ export default function AnalitikPage() {
                     <>
                       <Badge tone="amber">Tinjauan Kelas (Mode Guru)</Badge>
                       <BtnLink href="/guru" tone="primary" size="sm">
-                        Buka Daftar &amp; Inspeksi Semua Murid <IconArrow size={13} />
+                        Buka Daftar &amp; Feedback Murid <IconArrow size={13} />
                       </BtnLink>
                     </>
                   ) : (
@@ -165,12 +168,12 @@ export default function AnalitikPage() {
                 {effectiveView === "siswa" && (
                   <div className="flex flex-wrap items-center gap-2">
                     <Btn
-                      tone={useSamplePreview ? "signal" : "ghost"}
+                      tone={useSamplePreview ? "signal" : "primary"}
                       size="sm"
                       onClick={() => setUseSamplePreview((v) => !v)}
                     >
                       <IconPulse size={14} />
-                      {useSamplePreview ? "Kembali ke data aslimu" : "Pratinjau data contoh"}
+                      {useSamplePreview ? "Kembali ke data aslimu" : "Coba Pratinjau Data Contoh"}
                     </Btn>
                     <Btn tone="ghost" size="sm" onClick={exportJson}>
                       <IconDownload size={14} /> Ekspor JSON
@@ -181,28 +184,136 @@ export default function AnalitikPage() {
             </PageHeader>
 
             {effectiveView === "siswa" ? (
-              <div className="mt-8 space-y-10">
-                {useSamplePreview && (
+              <div className="mt-6 space-y-6">
+                {useSamplePreview ? (
                   <Callout tone="warn" label="Mode pratinjau contoh aktif">
-                    Kamu sedang melihat simulasi jejak belajar (Pre-Test → Praktik → AI Terverifikasi →
-                    Post-Test) untuk demonstrasi 4 tingkat Learning Analytics. Data aslimu tidak berubah.
+                    Kamu sedang melihat simulasi jejak belajar lengkap (Pre-Test → Praktik → AI
+                    Terverifikasi → Post-Test) untuk demonstrasi 4 tingkat analitik &amp; feedback.
+                    Data aslimu tidak berubah.
                   </Callout>
-                )}
+                ) : summary.totalQuizAttempts === 0 ? (
+                  <div className="flex flex-col items-start justify-between gap-4 rounded-lg border border-signal/40 bg-signal-tint/50 p-5 sm:flex-row sm:items-center">
+                    <div>
+                      <p className="font-display text-body font-semibold text-ink">
+                        Belum ada data kuis — mau langsung lihat tampilan analitik &amp; feedback lengkap?
+                      </p>
+                      <p className="mt-1 text-caption text-ink-2">
+                        Aktifkan <strong>Pratinjau Data Contoh</strong> untuk langsung melihat semua
+                        grafik, diagnosis soal, dan feedback adaptif tanpa harus mengerjakan kuis
+                        dulu.
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      <Btn tone="primary" size="sm" onClick={() => setUseSamplePreview(true)}>
+                        <IconPulse size={14} /> Lihat Contoh Data Lengkap
+                      </Btn>
+                      <BtnLink href="/kuis?mode=pretest" tone="ghost" size="sm">
+                        Mulai Pre-Test
+                      </BtnLink>
+                    </div>
+                  </div>
+                ) : null}
 
                 {/* ========================================================= */}
-                {/* 1. DESCRIPTIVE ANALYTICS — APA YANG TERJADI?              */}
+                {/* KARTU FEEDBACK & REKOMENDASI UTAMA (LANGSUNG TERLIHAT)    */}
                 {/* ========================================================= */}
-                <section aria-labelledby="sec-descriptive">
+                <section
+                  aria-label="Feedback dan saran utama"
+                  className="rounded-lg border-2 border-signal/45 bg-surface p-5"
+                >
+                  <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="blue">Feedback Otomatis untuk Kamu</Badge>
+                        <Badge
+                          tone={
+                            summary.predictive.level === "rendah"
+                              ? "green"
+                              : summary.predictive.level === "sedang"
+                                ? "amber"
+                                : "red"
+                          }
+                        >
+                          {summary.predictive.label}
+                        </Badge>
+                        {summary.weakestConcept && (
+                          <Badge tone="amber">
+                            Fokus penguatan: {summary.weakestConcept.label}
+                          </Badge>
+                        )}
+                      </div>
+                      <h2 className="font-display text-title text-ink">
+                        {summary.recommendations[0]?.title ??
+                          "Pertahankan ritme belajarmu hingga tuntas"}
+                      </h2>
+                      <p className="max-w-3xl text-caption leading-relaxed text-ink-2">
+                        {summary.recommendations[0]?.reason ?? summary.decisionPipeline.action}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      {summary.recommendations[0] && (
+                        <BtnLink href={summary.recommendations[0].href} tone="primary" size="sm">
+                          {summary.recommendations[0].actionLabel} <IconArrow size={13} />
+                        </BtnLink>
+                      )}
+                      <BtnLink href="/asisten?mode=feedback" tone="signal" size="sm">
+                        <IconSparkle size={14} /> Minta Feedback AI
+                      </BtnLink>
+                    </div>
+                  </div>
+                </section>
+
+                {/* ========================================================= */}
+                {/* NAVIGASI 4 TAB ANALITIK (TANPA SCROLL PANJANG)            */}
+                {/* ========================================================= */}
+                <div
+                  role="tablist"
+                  aria-label="Bagian Dashboard Learning Analytics"
+                  className="flex flex-wrap gap-2 border-b border-border pb-4"
+                >
+                  {(
+                    [
+                      ["ringkasan", "1. Ringkasan & Feedback"],
+                      ["grafik", "2. Grafik & Diagnosis Soal"],
+                      ["prediksi", "3. Prediksi & Rekomendasi"],
+                      ["jejak", "4. Jejak Digital & Privasi"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={sectionTab === key}
+                      onClick={() => setSectionTab(key)}
+                      className={cx(
+                        "cursor-pointer rounded-md border px-3.5 py-2 text-caption font-medium transition-colors",
+                        sectionTab === key
+                          ? "border-signal bg-signal-tint text-signal-bright"
+                          : "border-border bg-surface text-ink-2 hover:border-border-2 hover:text-ink",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* ========================================================= */}
+                {/* TAB 1: DESCRIPTIVE ANALYTICS & RINGKASAN                  */}
+                {/* ========================================================= */}
+                {sectionTab === "ringkasan" && (
+                <section aria-labelledby="sec-descriptive" className="space-y-6">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <p className="font-mono text-micro text-signal-bright">
-                        01 · DESCRIPTIVE ANALYTICS — APA YANG TERJADI?
-                      </p>
-                      <h2 id="sec-descriptive" className="mt-1 font-display text-head">
-                        Ringkasan metrik bermakna
+                      <h2 id="sec-descriptive" className="font-display text-head">
+                        Ringkasan Progres &amp; Penguasaan (Descriptive)
                       </h2>
+                      <p className="mt-1 text-caption text-ink-3">
+                        Membedakan tahap yang sudah dibuka (Progress) dengan konsep yang benar-benar
+                        dikuasai (Mastery).
+                      </p>
                     </div>
-                    <Badge tone="blue">Metric relevan tujuan belajar</Badge>
+                    <Badge tone="blue">Bebas Vanity Metrics</Badge>
                   </div>
 
                   {/* Perbandingan Progress vs Mastery (Slide 8) */}
@@ -285,8 +396,8 @@ export default function AnalitikPage() {
                     ))}
                   </div>
 
-                  {/* Hindari Vanity Metric (Slide 23) */}
-                  <div className="mt-4 rounded-lg border border-border-2 bg-surface-2/60 px-4 py-3 text-caption text-ink-2">
+                  {/* Hindari Vanity Metric */}
+                  <div className="rounded-lg border border-border-2 bg-surface-2/60 px-4 py-3 text-caption text-ink-2">
                     <span className="font-semibold text-signal-bright">
                       Mengapa kami menghindari Vanity Metrics?
                     </span>{" "}
@@ -297,11 +408,24 @@ export default function AnalitikPage() {
                     <span className="text-ink">akurasi praktik</span>, dan{" "}
                     <span className="text-ink">kualitas refleksi</span>.
                   </div>
+
+                  {/* Ringkasan Cepat Pindah Tab */}
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-2/50 px-4 py-3 text-caption">
+                    <span className="text-ink-2">
+                      Ingin melihat grafik kenaikan nilai &amp; rincian soal mana yang paling sulit?
+                    </span>
+                    <Btn type="button" tone="signal" size="sm" onClick={() => setSectionTab("grafik")}>
+                      Buka Grafik &amp; Diagnosis Soal <IconArrow size={13} />
+                    </Btn>
+                  </div>
                 </section>
+                )}
 
                 {/* ========================================================= */}
-                {/* VISUALISASI SESUAI PERTANYAAN (Slide 20–21)               */}
+                {/* TAB 2: GRAFIK & DIAGNOSTIC ANALYTICS                      */}
                 {/* ========================================================= */}
+                {sectionTab === "grafik" && (
+                <div className="space-y-8">
                 <section aria-labelledby="sec-viz" className="grid gap-6 lg:grid-cols-2">
                   <div className="rounded-lg border border-border bg-surface p-5">
                     <div className="flex items-start justify-between gap-2">
@@ -505,10 +629,13 @@ export default function AnalitikPage() {
                     </div>
                   </div>
                 </section>
+                </div>
+                )}
 
                 {/* ========================================================= */}
-                {/* 3. PREDICTIVE & 4. PRESCRIPTIVE ANALYTICS                 */}
+                {/* TAB 3: PREDICTIVE & PRESCRIPTIVE ANALYTICS (FEEDBACK)     */}
                 {/* ========================================================= */}
+                {sectionTab === "prediksi" && (
                 <section className="grid gap-6 lg:grid-cols-2">
                   {/* Predictive (Slide 14 & 27) */}
                   <div className="rounded-lg border border-border bg-surface p-6">
@@ -599,10 +726,12 @@ export default function AnalitikPage() {
                     </div>
                   </div>
                 </section>
+                )}
 
                 {/* ========================================================= */}
-                {/* KESIAPAN SERTIFIKAT & JEJAK DIGITAL (TABLE)               */}
+                {/* TAB 4: JEJAK DIGITAL, SERTIFIKASI & KONTROL PRIVASI       */}
                 {/* ========================================================= */}
+                {sectionTab === "jejak" && (
                 <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
                   <div className="overflow-hidden rounded-lg border border-border bg-surface">
                     <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-2 px-5 py-3">
@@ -732,6 +861,7 @@ export default function AnalitikPage() {
                     </div>
                   </aside>
                 </section>
+                )}
               </div>
             ) : (
               /* =========================================================== */

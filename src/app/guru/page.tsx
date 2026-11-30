@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navbar, Footer } from "@/components/chrome";
 import RequireAuth from "@/components/require-auth";
 import {
@@ -73,6 +73,7 @@ export default function GuruDashboardPage() {
   const [teacherNotes, setTeacherNotes] = useState<TeacherNotesMap>({});
   const [noteDraft, setNoteDraft] = useState("");
   const [savingNote, setSavingNote] = useState(false);
+  const inspectorRef = useRef<HTMLElement | null>(null);
 
   const applyRosterResult = useCallback(
     (res: Awaited<ReturnType<typeof loadStudentRoster>>) => {
@@ -115,9 +116,14 @@ export default function GuruDashboardPage() {
     };
   }, [applyRosterResult]);
 
-  function selectStudent(uid: string) {
+  function selectStudent(uid: string, scroll = false) {
     setSelectedUid(uid);
     setNoteDraft(teacherNotes[uid]?.note ?? "");
+    if (scroll) {
+      setTimeout(() => {
+        inspectorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 40);
+    }
   }
 
   const classSummary = useMemo(() => summarizeClassRoster(records), [records]);
@@ -354,7 +360,8 @@ export default function GuruDashboardPage() {
                         return (
                           <tr
                             key={r.uid}
-                            className={cx(isSelected && "bg-signal-tint/40")}
+                            onClick={() => selectStudent(r.uid, true)}
+                            className={cx("cursor-pointer", isSelected && "bg-signal-tint/40")}
                           >
                             <td>
                               <p className="font-medium text-ink">{r.name}</p>
@@ -404,14 +411,17 @@ export default function GuruDashboardPage() {
                                 : "Belum pernah"}
                             </td>
                             <td>
-                              <Btn
-                                type="button"
-                                size="sm"
-                                tone={isSelected ? "signal" : "ghost"}
-                                onClick={() => selectStudent(r.uid)}
-                              >
-                                {isSelected ? "Dibuka" : "Inspeksi"}
-                              </Btn>
+                                <Btn
+                                  type="button"
+                                  size="sm"
+                                  tone={isSelected ? "signal" : "ghost"}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    selectStudent(r.uid, true);
+                                  }}
+                                >
+                                  {isSelected ? "Dibuka" : "Feedback"}
+                                </Btn>
                             </td>
                           </tr>
                         );
@@ -427,13 +437,16 @@ export default function GuruDashboardPage() {
             {/* ============================================================= */}
             <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
               {/* Detail Murid Terpilih */}
-              <section className="rounded-lg border border-border bg-surface p-6">
+              <section
+                ref={inspectorRef}
+                className="rounded-lg border border-border bg-surface p-6 scroll-mt-24"
+              >
                 {selectedStudent ? (
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
                       <div>
                         <p className="font-mono text-micro text-signal-bright">
-                          INSPEKSI INDIVIDU MURID
+                          INSPEKSI &amp; FEEDBACK MURID
                         </p>
                         <h2 className="mt-1 font-display text-head text-ink">
                           {selectedStudent.name}
@@ -450,6 +463,80 @@ export default function GuruDashboardPage() {
                             <IconAward size={12} /> {selectedStudent.certification.credentialId}
                           </Badge>
                         )}
+                      </div>
+                    </div>
+
+                    {/* Feedback & Catatan Pendampingan Guru — langsung di atas agar mudah diakses */}
+                    <div className="rounded-md border border-signal/40 bg-signal-tint/25 p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <label
+                          htmlFor="teacher-note"
+                          className="text-caption font-semibold text-ink"
+                        >
+                          Feedback &amp; Catatan Pendampingan Guru ({selectedStudent.name})
+                        </label>
+                        {teacherNotes[selectedStudent.uid]?.updatedAt && (
+                          <span className="font-mono text-[11px] text-ink-4">
+                            Tersimpan{" "}
+                            {new Date(teacherNotes[selectedStudent.uid].updatedAt).toLocaleDateString(
+                              "id-ID",
+                              { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" },
+                            )}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-micro text-ink-3">
+                        Tulis feedback personal, rencana remedial, atau catatan konteks belajar
+                        sebagai wujud <em>professional judgment</em> guru.
+                      </p>
+                      <div className="no-print mt-2.5 flex flex-wrap gap-1.5">
+                        {[
+                          [
+                            "Apresiasi tuntas",
+                            "Capaian modul dan evaluasi sudah tuntas dengan baik. Pertahankan ketelitian saat analisis gangguan jaringan.",
+                          ],
+                          [
+                            "Ulang praktik Ring",
+                            "Disarankan mengulang praktik pemasangan kabel Topologi Ring dan uji cabut kabel di Sandbox pada sesi lab berikutnya.",
+                          ],
+                          [
+                            "Konfirmasi kendala",
+                            "Perlu konfirmasi konteks belajar secara personal (kendala perangkat/jaringan) sebelum menentukan jadwal pendampingan.",
+                          ],
+                        ].map(([chipLabel, template]) => (
+                          <button
+                            key={chipLabel}
+                            type="button"
+                            onClick={() => setNoteDraft(template)}
+                            className="cursor-pointer rounded-xs border border-border-2 bg-surface px-2.5 py-1 text-micro text-ink-2 transition-colors hover:border-signal hover:text-signal-bright"
+                          >
+                            + {chipLabel}
+                          </button>
+                        ))}
+                      </div>
+                      <Textarea
+                        id="teacher-note"
+                        value={noteDraft}
+                        onChange={(e) => setNoteDraft(e.target.value)}
+                        placeholder="Contoh: Sudah dikonfirmasi kendala jaringan rumah, dijadwalkan ulang praktik Ring pada jam lab berikutnya..."
+                        className="mt-2.5 min-h-20"
+                      />
+                      <div className="no-print mt-3 flex flex-wrap gap-2">
+                        <Btn
+                          type="button"
+                          size="sm"
+                          onClick={() => void handleSaveNote()}
+                          disabled={savingNote}
+                        >
+                          {savingNote ? "Menyimpan…" : "Simpan Catatan Guru"}
+                        </Btn>
+                        <BtnLink
+                          href={`/asisten?mode=teacher&topic=${selectedStudent.summary.weakestConcept?.concept ?? "ring"}`}
+                          tone="ghost"
+                          size="sm"
+                        >
+                          <IconSparkle size={13} /> Buat Draft Feedback AI
+                        </BtnLink>
                       </div>
                     </div>
 
@@ -546,55 +633,6 @@ export default function GuruDashboardPage() {
                           ))}
                         </ul>
                       )}
-                    </div>
-
-                    {/* Catatan Pendampingan & Professional Judgment Guru */}
-                    <div className="rounded-md border border-border-2 bg-canvas/70 p-4">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <label
-                          htmlFor="teacher-note"
-                          className="text-caption font-semibold text-ink"
-                        >
-                          Catatan Pendampingan Guru ({selectedStudent.name})
-                        </label>
-                        {teacherNotes[selectedStudent.uid]?.updatedAt && (
-                          <span className="font-mono text-[11px] text-ink-4">
-                            Tersimpan{" "}
-                            {new Date(teacherNotes[selectedStudent.uid].updatedAt).toLocaleDateString(
-                              "id-ID",
-                              { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" },
-                            )}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 text-micro text-ink-3">
-                        Catat konteks pribadi murid (mis. kendala perangkat, jadwal remedial, atau
-                        hasil diskusi kelas) sebagai wujud <em>professional judgment</em> guru.
-                      </p>
-                      <Textarea
-                        id="teacher-note"
-                        value={noteDraft}
-                        onChange={(e) => setNoteDraft(e.target.value)}
-                        placeholder="Contoh: Sudah dikonfirmasi kendala jaringan rumah, dijadwalkan ulang praktik Ring pada jam lab berikutnya..."
-                        className="mt-2.5 min-h-20"
-                      />
-                      <div className="no-print mt-3 flex flex-wrap gap-2">
-                        <Btn
-                          type="button"
-                          size="sm"
-                          onClick={() => void handleSaveNote()}
-                          disabled={savingNote}
-                        >
-                          {savingNote ? "Menyimpan…" : "Simpan Catatan Guru"}
-                        </Btn>
-                        <BtnLink
-                          href={`/asisten?mode=teacher&topic=${selectedStudent.summary.weakestConcept?.concept ?? "ring"}`}
-                          tone="ghost"
-                          size="sm"
-                        >
-                          <IconSparkle size={13} /> Buat Draft Feedback AI
-                        </BtnLink>
-                      </div>
                     </div>
 
                     {/* Indikasi Prediktif & Etika */}

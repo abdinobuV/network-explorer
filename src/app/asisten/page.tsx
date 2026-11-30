@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Navbar, Footer } from "@/components/chrome";
 import RequireAuth from "@/components/require-auth";
@@ -86,10 +86,16 @@ function RichBody({ text }: { text: string }) {
 function AsistenInner() {
   const sp = useSearchParams();
   const { isGuru } = useAuth();
-  const initialMode: AiFunctionKind = isGuru ? "teacher-draft" : "explain";
+  const modeParam = sp.get("mode");
+  const initialMode: AiFunctionKind = isGuru
+    ? "teacher-draft"
+    : modeParam === "feedback"
+      ? "feedback"
+      : "explain";
   const initialTopicRaw = sp.get("topic") as ConceptKey | null;
   const initialTopic: ConceptKey =
     initialTopicRaw && CONCEPT_META[initialTopicRaw] ? initialTopicRaw : "star";
+  const responseRef = useRef<HTMLElement | null>(null);
 
   const { data, summary, addReflection, recordAiTransparency, markHallucinationSolved } =
     useLearningAnalytics();
@@ -194,6 +200,9 @@ function AsistenInner() {
       setResponse(json);
       setIterations(step);
       setCheckedSteps({ ask: true });
+      setTimeout(() => {
+        responseRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
     } catch {
       toast("Gagal menghubungi asisten AI. Coba lagi.", "error");
     } finally {
@@ -322,6 +331,29 @@ function AsistenInner() {
           {activeTab === "studio" && (
             <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
               <div className="space-y-6">
+                {!isGuru && (
+                  <ol className="grid gap-2.5 sm:grid-cols-3" aria-label="Cara cepat pakai Asisten AI">
+                    {[
+                      ["1", "Tulis dugaan awal", "Isi Langkah 0 (atau klik contoh cepat)"],
+                      ["2", "Tanya / Minta Feedback", "Pilih peran AI lalu klik Tanya Asisten AI"],
+                      ["3", "Verifikasi & Simpan", "Centang cek 5 langkah & simpan kesimpulan"],
+                    ].map(([num, title, desc]) => (
+                      <li
+                        key={num}
+                        className="flex items-start gap-2.5 rounded-lg border border-border bg-surface px-3.5 py-3"
+                      >
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-signal-tint font-mono text-micro font-bold text-signal-bright">
+                          {num}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-caption font-semibold text-ink">{title}</p>
+                          <p className="text-micro text-ink-3">{desc}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+
                 {summary.weakestConcept && (
                   <Callout tone="note" label="Terhubung dengan Learning Analytics">
                     Data belajarmu menunjukkan{" "}
@@ -469,13 +501,34 @@ function AsistenInner() {
                     </div>
                   )}
 
-                  {/* Gerbang Anti-Ketergantungan (khusus Siswa — Slide 31) */}
+                  {/* Gerbang Anti-Ketergantungan (khusus Siswa) */}
                   {!isGuru && fn !== "teacher-draft" && (
                     <div className="mt-5">
+                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-micro font-semibold text-signal-bright">
+                          Wajib diisi sebelum bertanya ke AI
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const presetByTopic: Record<ConceptKey, string> = {
+                              bus: "Menurut saya pada Topologi Bus, jika kabel backbone utama putus maka semua PC ikut kehilangan koneksi karena berbagi satu jalur.",
+                              ring: "Menurut saya pada Topologi Ring, data mengalir searah mengelilingi cincin sehingga jika satu kabel putus aliran paket terhenti.",
+                              star: "Menurut saya pada Topologi Star, jika satu kabel PC putus maka hanya PC itu yang mati, tetapi jika Switch pusat mati semua PC terputus.",
+                              troubleshooting:
+                                "Menurut saya saat uji ping gagal, kita perlu cek kabel tiap perangkat dulu dan bandingkan apakah hanya satu PC atau seluruh jaringan yang mati.",
+                            };
+                            setPriorThought(presetByTopic[topic]);
+                          }}
+                          className="cursor-pointer rounded-xs border border-signal/40 bg-signal-tint/60 px-2.5 py-1 text-micro font-medium text-signal-bright transition-colors hover:border-signal"
+                        >
+                          Isi contoh dugaan cepat
+                        </button>
+                      </div>
                       <Field
                         label="Langkah 0 — Apa yang sudah kamu pikirkan sendiri sebelum bertanya ke AI?"
                         htmlFor="prior-thought"
-                        hint="Mencegah risiko ketergantungan (Pert-12 Slide 31): tuliskan dugaan, jawaban sementara, atau bagian yang membuatmu bingung."
+                        hint="Tuliskan dugaan atau jawaban sementara milikmu dulu agar AI memberi feedback yang tepat sasaran."
                       >
                         <Textarea
                           id="prior-thought"
@@ -560,7 +613,10 @@ function AsistenInner() {
 
                 {/* Respons AI + Protokol Ask AI, Then Think */}
                 {response && (
-                  <section className="space-y-5 rounded-lg border border-signal/40 bg-surface p-6">
+                  <section
+                    ref={responseRef}
+                    className="space-y-5 rounded-lg border border-signal/40 bg-surface p-6"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
                       <div>
                         <p className="font-mono text-micro text-signal-bright">

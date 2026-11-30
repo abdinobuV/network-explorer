@@ -34,6 +34,7 @@ import {
   IconCheck,
   IconShield,
   IconSparkle,
+  IconTrophy,
 } from "@/components/icons";
 
 const URUT = ["bus", "ring", "star"] as const;
@@ -126,6 +127,69 @@ export default function MisiPage() {
             {/* Strip 5 Fase Besar (Mulai → Selesai) */}
             <section className="mt-6">
               <JourneyPhaseStrip phases={phases} />
+            </section>
+
+            {/* Akses Cepat Fitur Kunci (Analitik, Feedback AI, Leaderboard) */}
+            <section className="mt-5 grid gap-3 sm:grid-cols-3" aria-label="Akses cepat fitur utama">
+              <Link
+                href="/analitik"
+                className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 transition-colors hover:border-signal"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-signal-tint text-signal-bright">
+                    <IconChart size={17} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-caption font-semibold text-ink group-hover:text-signal-bright">
+                      Analitik &amp; Feedback
+                    </p>
+                    <p className="truncate text-micro text-ink-3">
+                      {topRec ? topRec.title : "Grafik nilai & saran belajar"}
+                    </p>
+                  </div>
+                </div>
+                <IconArrow size={14} className="shrink-0 text-ink-4 group-hover:text-signal-bright" />
+              </Link>
+
+              <Link
+                href="/asisten?mode=feedback"
+                className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 transition-colors hover:border-signal"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-ok-tint text-ok">
+                    <IconSparkle size={17} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-caption font-semibold text-ink group-hover:text-signal-bright">
+                      Minta Feedback AI
+                    </p>
+                    <p className="truncate text-micro text-ink-3">
+                      Cek pemahaman &amp; bukti proses
+                    </p>
+                  </div>
+                </div>
+                <IconArrow size={14} className="shrink-0 text-ink-4 group-hover:text-signal-bright" />
+              </Link>
+
+              <Link
+                href="/leaderboard"
+                className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 transition-colors hover:border-signal"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-caution-tint text-caution">
+                    <IconTrophy size={17} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate font-display text-caption font-semibold text-ink group-hover:text-signal-bright">
+                      Leaderboard Kelas
+                    </p>
+                    <p className="truncate text-micro text-ink-3">
+                      Peringkat XP &amp; Mode Anonim
+                    </p>
+                  </div>
+                </div>
+                <IconArrow size={14} className="shrink-0 text-ink-4 group-hover:text-signal-bright" />
+              </Link>
             </section>
 
             {/* =============================================================== */}

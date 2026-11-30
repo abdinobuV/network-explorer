@@ -70,15 +70,15 @@ function SoundToggle() {
 /* ------------------------------------------------------------------ Navigasi */
 
 const MAIN_NAV = [
-  { step: "1", label: "Alur belajar", href: "/misi", matches: ["/misi", "/materi", "/praktik"] },
+  { step: "1", label: "Alur Belajar", href: "/misi", matches: ["/misi", "/materi", "/praktik"] },
   { step: "2", label: "Kuis", href: "/kuis", matches: ["/kuis"] },
-  { step: "3", label: "Analitik", href: "/analitik", matches: ["/analitik"] },
+  { step: "3", label: "Analitik & Feedback", href: "/analitik", matches: ["/analitik"] },
   { step: "4", label: "Asisten AI", href: "/asisten", matches: ["/asisten"] },
   { step: "5", label: "Sertifikat", href: "/cetak", matches: ["/cetak"] },
 ];
 
 const TEACHER_NAV = [
-  { step: "1", label: "Dashboard Kelas", href: "/guru", matches: ["/guru"] },
+  { step: "1", label: "Murid & Feedback", href: "/guru", matches: ["/guru"] },
   { step: "2", label: "Analitik Kelas", href: "/analitik", matches: ["/analitik"] },
   { step: "3", label: "Asisten AI Guru", href: "/asisten", matches: ["/asisten"] },
 ];
@@ -87,18 +87,15 @@ const UTIL_NAV = [
   { label: "Leaderboard", href: "/leaderboard" },
   { label: "Sandbox", href: "/sandbox/star", match: "/sandbox" },
   { label: "Perbandingan", href: "/perbandingan" },
-  { label: "Progres", href: "/progres" },
-  { label: "Glosarium", href: "/glosarium" },
   { label: "Panduan", href: "/panduan" },
   { label: "Pengaturan", href: "/pengaturan" },
 ];
 
 const TEACHER_UTIL_NAV = [
   { label: "Leaderboard", href: "/leaderboard" },
-  { label: "Referensi Topologi", href: "/perbandingan" },
-  { label: "Glosarium", href: "/glosarium" },
-  { label: "Panduan Guru", href: "/panduan" },
-  { label: "Pratinjau Tampilan Siswa", href: "/misi" },
+  { label: "Perbandingan", href: "/perbandingan" },
+  { label: "Pratinjau Siswa", href: "/misi" },
+  { label: "Panduan", href: "/panduan" },
   { label: "Pengaturan", href: "/pengaturan" },
 ];
 

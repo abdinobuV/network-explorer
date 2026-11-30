@@ -55,6 +55,22 @@ export default function LoginPage() {
     router.push(role === "guru" ? "/guru" : "/misi");
   }
 
+  async function onQuickDemo(targetEmail: string, targetPass: string) {
+    if (busy) return;
+    setEmail(targetEmail);
+    setPass(targetPass);
+    setErr(null);
+    setBusy(true);
+    const message = await login(targetEmail, targetPass);
+    setBusy(false);
+    if (message) {
+      setErr(message);
+      return;
+    }
+    const role = getSession()?.role;
+    router.push(role === "guru" ? "/guru" : "/misi");
+  }
+
   return (
     <AuthShell
       chapter="Akses siswa & guru"
@@ -144,37 +160,36 @@ export default function LoginPage() {
           </>
         )}
 
-        {isDemo && (
-          <Callout tone="warn" label="Akun Demo Siap Pakai (Siswa & Guru)">
-            <p>Pilih akun cepat untuk mencoba hak akses berbeda:</p>
-            <div className="mt-2.5 flex flex-wrap gap-2">
-              <Btn
-                type="button"
-                size="sm"
-                tone="ghost"
-                onClick={() => {
-                  setEmail(demoEmail);
-                  setPass(demoPassword);
-                  setErr(null);
-                }}
-              >
-                Isi Akun Siswa ({demoEmail})
-              </Btn>
-              <Btn
-                type="button"
-                size="sm"
-                tone="signal"
-                onClick={() => {
-                  setEmail(demoTeacherEmail);
-                  setPass(demoTeacherPassword);
-                  setErr(null);
-                }}
-              >
-                Isi Akun Guru ({demoTeacherEmail})
-              </Btn>
-            </div>
-          </Callout>
-        )}
+        <div className="rounded-md border border-border-2 bg-canvas/70 p-4">
+          <p className="text-micro font-semibold text-signal-bright">
+            Akses Cepat Demo (1 Klik Langsung Masuk)
+          </p>
+          <p className="mt-1 text-micro text-ink-3">
+            Ingin langsung mencoba alur belajar atau pemantauan kelas tanpa mengetik? Pilih peran:
+          </p>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Btn
+              type="button"
+              size="sm"
+              tone="ghost"
+              disabled={busy}
+              onClick={() => void onQuickDemo(demoEmail, demoPassword)}
+              className="w-full"
+            >
+              Demo Siswa
+            </Btn>
+            <Btn
+              type="button"
+              size="sm"
+              tone="signal"
+              disabled={busy}
+              onClick={() => void onQuickDemo(demoTeacherEmail, demoTeacherPassword)}
+              className="w-full"
+            >
+              Demo Guru
+            </Btn>
+          </div>
+        </div>
       </form>
     </AuthShell>
   );
