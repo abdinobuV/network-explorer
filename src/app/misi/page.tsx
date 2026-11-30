@@ -467,7 +467,7 @@ export default function MisiPage() {
                     >
                       Mulai Latihan Adaptif <IconArrow size={13} />
                     </BtnLink>
-                    <BtnLink href="/analitik" tone="ghost" size="sm">
+                    <BtnLink href="/analitik#refleksi-mandiri" tone="ghost" size="sm">
                       Catat Refleksi
                     </BtnLink>
                   </div>

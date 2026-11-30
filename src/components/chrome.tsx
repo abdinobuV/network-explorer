@@ -82,6 +82,7 @@ const TEACHER_NAV = [
 ];
 
 const UTIL_NAV = [
+  { label: "Asisten AI", href: "/asisten" },
   { label: "Leaderboard", href: "/leaderboard" },
   { label: "Sandbox", href: "/sandbox/star", match: "/sandbox" },
   { label: "Perbandingan", href: "/perbandingan" },
@@ -90,6 +91,7 @@ const UTIL_NAV = [
 ];
 
 const TEACHER_UTIL_NAV = [
+  { label: "Asisten AI Guru", href: "/asisten" },
   { label: "Leaderboard", href: "/leaderboard" },
   { label: "Perbandingan", href: "/perbandingan" },
   { label: "Pratinjau Siswa", href: "/misi" },

@@ -365,6 +365,26 @@ export default function CetakPage() {
                 </div>
               </section>
 
+              {/* Pernyataan Transparansi AI 5W+C (tampil otomatis bila tercatat) */}
+              {analytics.aiSessions.length > 0 && (
+                <section className="mt-6">
+                  <h2 className="font-display text-body font-semibold text-ink">
+                    Pernyataan Transparansi Penggunaan AI (5W+C)
+                  </h2>
+                  <div className="mt-3 space-y-2.5">
+                    {analytics.aiSessions.slice(0, 3).map((s) => (
+                      <Callout
+                        key={s.id}
+                        tone="note"
+                        label={`Penggunaan AI (${s.fn}) · Verifikasi ${s.verifiedSteps}/5`}
+                      >
+                        <p className="italic text-ink">“{s.statement}”</p>
+                      </Callout>
+                    ))}
+                  </div>
+                </section>
+              )}
+
               {/* Jejak belajar */}
               <section className="mt-6">
                 <h2 className="font-display text-body font-semibold text-ink">Jejak belajar</h2>

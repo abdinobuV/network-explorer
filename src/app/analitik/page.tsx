@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navbar, Footer } from "@/components/chrome";
 import RequireAuth from "@/components/require-auth";
 import { NextStepFooter } from "@/components/journey-stepper";
@@ -133,6 +133,15 @@ export default function AnalitikPage() {
   // Form refleksi mandiri langsung di Dashboard Analitik
   const [refTopic, setRefTopic] = useState<ConceptKey>("star");
   const [refText, setRefText] = useState("");
+  const refleksiRef = useRef<HTMLDivElement | null>(null);
+
+  function goToRefleksi() {
+    setSectionTab("ringkasan");
+    setTimeout(() => {
+      refleksiRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("ref-text")?.focus();
+    }, 60);
+  }
 
   // Data kelas nyata untuk Mode Guru
   const [roster, setRoster] = useState<StudentRosterRecord[]>([]);
@@ -476,11 +485,17 @@ export default function AnalitikPage() {
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
-                      {summary.recommendations[0] && (
-                        <BtnLink href={summary.recommendations[0].href} tone="primary" size="sm">
-                          {summary.recommendations[0].actionLabel} <IconArrow size={13} />
-                        </BtnLink>
-                      )}
+                      {summary.recommendations[0] &&
+                        (summary.recommendations[0].href === "/analitik" ||
+                        summary.recommendations[0].id === "rec-refleksi" ? (
+                          <Btn type="button" tone="primary" size="sm" onClick={goToRefleksi}>
+                            {summary.recommendations[0].actionLabel} <IconArrow size={13} />
+                          </Btn>
+                        ) : (
+                          <BtnLink href={summary.recommendations[0].href} tone="primary" size="sm">
+                            {summary.recommendations[0].actionLabel} <IconArrow size={13} />
+                          </BtnLink>
+                        ))}
                       <Btn
                         type="button"
                         tone="signal"
@@ -691,7 +706,11 @@ export default function AnalitikPage() {
                     </div>
 
                     {/* Form Catat Refleksi Pemahaman (Langsung di Dashboard Analitik) */}
-                    <div className="rounded-lg border border-border bg-surface p-5">
+                    <div
+                      id="refleksi-mandiri"
+                      ref={refleksiRef}
+                      className="rounded-lg border border-border bg-surface p-5 scroll-mt-24"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <h3 className="font-display text-title">
@@ -1104,9 +1123,20 @@ export default function AnalitikPage() {
                               </div>
                               <p className="mt-1.5 text-caption text-ink-2">{rec.reason}</p>
                               <div className="mt-3">
-                                <BtnLink href={rec.href} tone="signal" size="sm">
-                                  {rec.actionLabel} <IconArrow size={13} />
-                                </BtnLink>
+                                {rec.href === "/analitik" || rec.id === "rec-refleksi" ? (
+                                  <Btn
+                                    type="button"
+                                    tone="signal"
+                                    size="sm"
+                                    onClick={goToRefleksi}
+                                  >
+                                    {rec.actionLabel} <IconArrow size={13} />
+                                  </Btn>
+                                ) : (
+                                  <BtnLink href={rec.href} tone="signal" size="sm">
+                                    {rec.actionLabel} <IconArrow size={13} />
+                                  </BtnLink>
+                                )}
                               </div>
                             </div>
                           ))}
@@ -1593,6 +1623,9 @@ export default function AnalitikPage() {
                 Merekam Aktivitas → Menampilkan Visual → Menginterpretasikan Keputusan
               </span>
               <div className="flex flex-wrap gap-4">
+                <Link href="/asisten" className="text-signal-bright hover:underline">
+                  Asisten Belajar AI
+                </Link>
                 <Link href="/misi" className="text-signal-bright hover:underline">
                   Peta Misi Belajar
                 </Link>
