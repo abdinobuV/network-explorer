@@ -239,12 +239,12 @@ function HasilInner() {
                     >
                       Latihan Adaptif
                     </Link>
-                    , atau berdiskusi kritis di{" "}
+                    , atau memeriksa rincian diagnostik di{" "}
                     <Link
-                      href={`/asisten?topic=${recommendedConcept}`}
+                      href="/analitik"
                       className="font-medium text-signal-bright hover:underline"
                     >
-                      Asisten Belajar AI
+                      Dashboard Learning Analytics
                     </Link>
                     .
                   </p>

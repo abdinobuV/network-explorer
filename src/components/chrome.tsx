@@ -72,15 +72,13 @@ function SoundToggle() {
 const MAIN_NAV = [
   { step: "1", label: "Alur Belajar", href: "/misi", matches: ["/misi", "/materi", "/praktik"] },
   { step: "2", label: "Kuis", href: "/kuis", matches: ["/kuis"] },
-  { step: "3", label: "Analitik & Feedback", href: "/analitik", matches: ["/analitik"] },
-  { step: "4", label: "Asisten AI", href: "/asisten", matches: ["/asisten"] },
-  { step: "5", label: "Sertifikat", href: "/cetak", matches: ["/cetak"] },
+  { step: "3", label: "Learning Analytics", href: "/analitik", matches: ["/analitik"] },
+  { step: "4", label: "Sertifikat", href: "/cetak", matches: ["/cetak"] },
 ];
 
 const TEACHER_NAV = [
-  { step: "1", label: "Murid & Feedback", href: "/guru", matches: ["/guru"] },
+  { step: "1", label: "Dashboard Murid", href: "/guru", matches: ["/guru"] },
   { step: "2", label: "Analitik Kelas", href: "/analitik", matches: ["/analitik"] },
-  { step: "3", label: "Asisten AI Guru", href: "/asisten", matches: ["/asisten"] },
 ];
 
 const UTIL_NAV = [

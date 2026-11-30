@@ -33,7 +33,6 @@ import {
   IconChart,
   IconCheck,
   IconShield,
-  IconSparkle,
   IconTrophy,
 } from "@/components/icons";
 
@@ -141,10 +140,10 @@ export default function MisiPage() {
                   </span>
                   <div className="min-w-0">
                     <p className="truncate font-display text-caption font-semibold text-ink group-hover:text-signal-bright">
-                      Analitik &amp; Feedback
+                      Dashboard Learning Analytics
                     </p>
                     <p className="truncate text-micro text-ink-3">
-                      {topRec ? topRec.title : "Grafik nilai & saran belajar"}
+                      {topRec ? topRec.title : "Rekam, grafik & interpretasi belajar"}
                     </p>
                   </div>
                 </div>
@@ -152,19 +151,19 @@ export default function MisiPage() {
               </Link>
 
               <Link
-                href="/asisten?mode=feedback"
+                href="/kuis"
                 className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3.5 transition-colors hover:border-signal"
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-ok-tint text-ok">
-                    <IconSparkle size={17} />
+                    <IconShield size={17} />
                   </span>
                   <div className="min-w-0">
                     <p className="truncate font-display text-caption font-semibold text-ink group-hover:text-signal-bright">
-                      Minta Feedback AI
+                      Kuis &amp; Latihan Adaptif
                     </p>
                     <p className="truncate text-micro text-ink-3">
-                      Cek pemahaman &amp; bukti proses
+                      Pre-Test, Kuis Akhir &amp; penguatan konsep
                     </p>
                   </div>
                 </div>
@@ -400,7 +399,7 @@ export default function MisiPage() {
             </section>
 
             {/* =============================================================== */}
-            {/* LANGKAH 4: ANALITIK, LATIHAN ADAPTIF & ASISTEN AI               */}
+            {/* LANGKAH 4: LEARNING ANALYTICS, INTERPRETASI & LATIHAN ADAPTIF   */}
             {/* =============================================================== */}
             <section className="mt-10">
               <div className="flex items-center gap-3">
@@ -409,11 +408,11 @@ export default function MisiPage() {
                 </span>
                 <div>
                   <h2 className="font-display text-head">
-                    Tahap 4 · Evaluasi Data, Penguatan Adaptif &amp; Asisten AI
+                    Tahap 4 · Dashboard Learning Analytics &amp; Penguatan Adaptif
                   </h2>
                   <p className="text-caption text-ink-2">
-                    Periksa konsep yang masih lemah lewat Dashboard Learning Analytics dan perkuat
-                    pemahamanmu bersama Asisten Belajar AI.
+                    Rekam, tampilkan, dan interpretasikan seluruh aktivitas belajarmu untuk
+                    menemukan konsep lemah dan menuntaskan refleksi proses.
                   </p>
                 </div>
               </div>
@@ -426,12 +425,12 @@ export default function MisiPage() {
                       <IconChart size={16} className="text-signal-bright" />
                     </div>
                     <h3 className="mt-1.5 font-display text-title">
-                      Dashboard Analitik &amp; Latihan Adaptif
+                      Dashboard Analitik &amp; Interpretasi Data
                     </h3>
                     <p className="mt-1.5 text-caption text-ink-2">
                       {topRec
                         ? `Rekomendasi sistem saat ini: ${topRec.title} — ${topRec.reason}`
-                        : "Lihat grafik kenaikan nilai, analisis 10 butir soal, dan rekomendasi belajar personal."}
+                        : "Lihat grafik kenaikan nilai, analisis 10 butir soal, dan interpretasi data belajarmu."}
                     </p>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
@@ -449,20 +448,27 @@ export default function MisiPage() {
                 <div className="flex flex-col justify-between rounded-lg border border-border bg-surface p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-mono text-micro text-signal-bright">RESPONSIBLE AI</p>
-                      <IconSparkle size={16} className="text-signal-bright" />
+                      <p className="font-mono text-micro text-signal-bright">ADAPTIVE PRACTICE</p>
+                      <IconShield size={16} className="text-ok" />
                     </div>
                     <h3 className="mt-1.5 font-display text-title">
-                      Asisten Belajar AI &amp; Bukti Proses
+                      Latihan Adaptif &amp; Refleksi Proses
                     </h3>
                     <p className="mt-1.5 text-caption text-ink-2">
-                      Diskusikan konsep yang belum paham dengan prompt TCCO, ikuti Lab Deteksi
-                      Hallucination, dan simpan refleksi proses untuk membuka sertifikat.
+                      Kerjakan 3 soal penguatan terfokus pada konsep terlemah berdasarkan hasil
+                      analisis butir soal, lalu catat refleksi pemahaman untuk membuka sertifikat.
                     </p>
                   </div>
-                  <div className="mt-4">
-                    <BtnLink href="/asisten" tone="ghost" size="sm">
-                      Buka Asisten Belajar AI <IconArrow size={13} />
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <BtnLink
+                      href={`/kuis?mode=adaptive&focus=${summary.weakestConcept?.concept ?? "ring"}`}
+                      tone="ghost"
+                      size="sm"
+                    >
+                      Mulai Latihan Adaptif <IconArrow size={13} />
+                    </BtnLink>
+                    <BtnLink href="/analitik" tone="ghost" size="sm">
+                      Catat Refleksi
                     </BtnLink>
                   </div>
                 </div>

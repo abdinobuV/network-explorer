@@ -338,11 +338,11 @@ export function evaluateCertification(
     },
     {
       id: "proses",
-      label: "Sertakan bukti proses (refleksi mandiri, verifikasi AI, atau uji halusinasi)",
+      label: "Sertakan bukti proses (refleksi pemahaman mandiri)",
       done: hasProcessEvidence,
       detail: hasProcessEvidence
-        ? `${analytics.reflections.length} refleksi · ${analytics.aiSessions.length} catatan AI · ${analytics.hallucinationSolved.length} uji verifikasi`
-        : "Tulis minimal 1 refleksi di Cek Pemahaman atau Studio AI",
+        ? `${analytics.reflections.length} refleksi pemahaman tercatat`
+        : "Tulis minimal 1 refleksi di Cek Pemahaman atau Dashboard Learning Analytics",
     },
   ];
 
@@ -553,7 +553,7 @@ export function computeAnalytics(
           interpretation:
             "Pemahaman konseptual dan keterampilan pemasangan kabel telah selaras.",
           action:
-            "Lakukan pengayaan di Studio AI (uji deteksi halusinasi & refleksi proses) serta cetak Sertifikat & Rapor Belajar.",
+            "Tulis refleksi singkat di Dashboard Learning Analytics untuk melengkapi bukti proses lalu cetak Sertifikat & Rapor Belajar.",
         };
 
   /* ---- 3. PREDICTIVE ANALYTICS (Indikasi Risiko + Etika Non-Labeling) ---- */
@@ -692,15 +692,15 @@ export function computeAnalytics(
     }
   }
 
-  if (analytics.reflections.length === 0 || analytics.hallucinationSolved.length === 0) {
+  if (analytics.reflections.length === 0) {
     recommendations.push({
-      id: "rec-ai-studio",
+      id: "rec-refleksi",
       priority: "pengayaan",
-      title: "Latih berpikir kritis di Asisten Belajar AI",
+      title: "Catat refleksi pemahaman di Dashboard Analitik",
       reason:
-        "Gunakan pola Ask AI, Then Think dan selesaikan Lab Deteksi Hallucination untuk melengkapi bukti proses sertifikasi.",
-      actionLabel: "Buka Asisten AI",
-      href: "/asisten",
+        "Tuliskan kesimpulan belajarmu dengan bahasa sendiri agar terekam sebagai bukti proses dan membuka Sertifikat Kompetensi.",
+      actionLabel: "Tulis Refleksi",
+      href: "/analitik",
     });
   }
 

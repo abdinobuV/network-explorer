@@ -138,15 +138,32 @@ test.describe("siswa", () => {
     await expect(page.getByRole("heading", { name: /Halaman ini khusus untuk akun Guru/i })).toBeVisible();
   });
 
-  test("menggunakan Asisten Belajar AI dengan pemikiran awal dan verifikasi", async ({ page }) => {
+  test("merekam refleksi, menampilkan grafik, dan melihat interpretasi di Learning Analytics", async ({
+    page,
+  }) => {
     await masuk(page);
-    await page.goto("/asisten");
-    await expect(page.getByRole("heading", { name: /Asisten Belajar AI/i })).toBeVisible();
+    await page.goto("/analitik");
+    await expect(page.getByRole("heading", { name: "Dashboard Learning Analytics" })).toBeVisible();
+
+    // Merekam refleksi mandiri langsung di Dashboard Learning Analytics
     await page
-      .getByLabel(/Langkah 0/i)
-      .fill("Menurut saya pada Star hanya PC yang putus kabelnya yang terisolasi.");
-    await page.getByRole("button", { name: /Tanya Asisten AI/i }).click();
-    await expect(page.getByText(/Checklist Verifikasi: Ask AI, Then Think/i)).toBeVisible();
+      .getByLabel(/Kesimpulan \/ refleksimu sendiri/i)
+      .fill("Pada topologi Star, putusnya satu kabel PC tidak memutus PC lain karena melewati Switch.");
+    await page.getByRole("button", { name: /Simpan Refleksi ke Analitik/i }).click();
+
+    // Menampilkan grafik & analisis soal + interpretasi 4 langkah
+    await page.getByRole("button", { name: /Lihat Contoh Data Lengkap/i }).click();
+    await page.getByRole("tab", { name: /2\. Grafik & Analisis Soal/i }).click();
+    await expect(page.getByText(/Tabel Analisis Butir Soal/i)).toBeVisible();
+
+    await page.getByRole("tab", { name: /3\. Interpretasi & Rekomendasi/i }).click();
+    await expect(
+      page.getByText(/Alur Interpretasi: Data → Informasi → Interpretasi → Keputusan/i),
+    ).toBeVisible();
+
+    // Cek log aktivitas terekam
+    await page.getByRole("tab", { name: /4\. Log Aktivitas/i }).click();
+    await expect(page.getByText(/Log Jejak Aktivitas Peserta Didik/i)).toBeVisible();
   });
 
   test("membuka leaderboard siswa tanpa membocorkan email dan bisa mengaktifkan Mode Anonim", async ({

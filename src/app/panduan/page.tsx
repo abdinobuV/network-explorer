@@ -8,7 +8,6 @@ import {
   IconAward,
   IconChart,
   IconCheck,
-  IconSparkle,
   IconTarget,
 } from "@/components/icons";
 
@@ -16,8 +15,7 @@ const TUJUAN = [
   "Menjelaskan cara kerja topologi Bus, Ring, dan Star beserta karakteristik perangkatnya (backbone, terminator, switch).",
   "Memasang kabel pada lembar kerja teknik sesuai aturan arsitektur tiap topologi.",
   "Menganalisis dampak gangguan jaringan melalui simulasi pengiriman paket ping dan pencabutan kabel.",
-  "Menggunakan Dashboard Learning Analytics untuk mengevaluasi proses belajar dan memilih latihan adaptif.",
-  "Memanfaatkan Asisten Belajar AI secara kritis, terverifikasi (Ask AI, Then Think), dan transparan (5W+C).",
+  "Merekam, menampilkan, dan menginterpretasikan aktivitas belajar melalui Dashboard Learning Analytics untuk memilih latihan adaptif.",
 ];
 
 const LANGKAH = [
@@ -61,21 +59,11 @@ const LANGKAH = [
   },
   {
     no: "5",
-    judul: "Tinjau Dashboard Learning Analytics",
-    durasi: "± 5 menit",
-    isi: [
-      "Buka menu Analitik untuk melihat 4 tingkat analisis: Descriptive (Progress vs Mastery), Diagnostic (Analisis Butir Soal), Predictive (Indikasi Dini Non-Labeling), dan Prescriptive (Rekomendasi Adaptif).",
-      "Guru/penguji dapat beralih ke tab Tinjauan Kelas (Mode Guru) untuk melihat simulasi kelas 32 siswa dan analisis soal tersulit.",
-    ],
-  },
-  {
-    no: "6",
-    judul: "Gunakan Asisten AI & Cetak Sertifikat",
+    judul: "Tinjau Dashboard Learning Analytics & Cetak Sertifikat",
     durasi: "± 8 menit",
     isi: [
-      "Di menu Asisten AI, tulis dulu pemikiran awalmu (Langkah 0), susun prompt TCCO secara iteratif, lalu verifikasi hasilnya lewat checklist Ask AI, Then Think.",
-      "Selesaikan Lab Deteksi Hallucination dan susun Pernyataan Transparansi 5W+C bila memakai bantuan AI.",
-      "Buka halaman Sertifikat & Rapor (/cetak) untuk melihat kelayakan Sertifikat Kompetensi Digital dan mencetaknya sebagai PDF.",
+      "Buka menu Learning Analytics untuk melihat seluruh aktivitas yang terekam, 4 tingkat analisis (Descriptive, Diagnostic, Predictive, Prescriptive), serta interpretasi konsep lemah.",
+      "Tulis refleksi singkat di Dashboard Learning Analytics atau Cek Pemahaman materi, lalu buka halaman Sertifikat & Rapor (/cetak) untuk mencetak Sertifikat Kompetensi Digital sebagai PDF.",
     ],
   },
 ];
@@ -90,7 +78,7 @@ export default function PanduanPage() {
             <PageHeader
               chapter="Modul penggunaan multimedia"
               title="Panduan belajar & penggunaan"
-              lead="Urutan lengkap pemakaian Network Explorer dari Pre-Test, praktik kabel, simulasi, Dashboard Learning Analytics, Asisten AI, hingga cetak Sertifikat Kompetensi."
+              lead="Urutan lengkap pemakaian Network Explorer dari Pre-Test, praktik kabel, simulasi, Dashboard Learning Analytics, hingga cetak Sertifikat Kompetensi."
             />
 
             <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -135,11 +123,11 @@ export default function PanduanPage() {
                 </section>
 
                 <Callout tone="note" label="Panduan singkat untuk guru / pendidik">
-                  Gunakan tab <strong>Tinjauan Kelas (Mode Guru)</strong> pada halaman Analitik
-                  untuk meninjau soal tersulit dan merancang intervensi berbasis data, serta
-                  gunakan mode <strong>Draft Guru</strong> di Asisten AI untuk menyusun draft studi
-                  kasus dan rubrik. Ingat prinsip utama: data dan AI membantu keputusan pendidik,
-                  bukan menggantikan <em>professional judgment</em> guru.
+                  Gunakan <strong>Dashboard Murid (/guru)</strong> dan{" "}
+                  <strong>Analitik Kelas (/analitik)</strong> untuk memantau seluruh aktivitas
+                  murid, mendiagnosis soal tersulit, menulis catatan pendampingan, dan mengekspor
+                  rekap CSV/PDF. Ingat prinsip utama: data membantu keputusan pendidik, bukan
+                  menggantikan <em>professional judgment</em> guru.
                 </Callout>
               </div>
 
@@ -148,7 +136,7 @@ export default function PanduanPage() {
                   <p className="text-caption font-semibold text-ink">Target kelulusan sertifikat</p>
                   <p className="mt-2 text-caption leading-relaxed text-ink-2">
                     Tuntaskan 3 materi, 3 papan praktik, 3 simulasi, raih nilai kuis ≥ 80%, dan
-                    simpan minimal 1 bukti proses (refleksi mandiri atau uji verifikasi AI).
+                    simpan minimal 1 refleksi pemahaman.
                   </p>
                   <div className="mt-4 flex flex-col gap-2">
                     <BtnLink href="/misi" className="w-full">
@@ -156,9 +144,6 @@ export default function PanduanPage() {
                     </BtnLink>
                     <BtnLink href="/analitik" tone="signal" className="w-full">
                       <IconChart size={14} /> Dashboard Analitik
-                    </BtnLink>
-                    <BtnLink href="/asisten" tone="ghost" className="w-full">
-                      <IconSparkle size={14} /> Asisten Belajar AI
                     </BtnLink>
                     <BtnLink href="/cetak" tone="ghost" className="w-full">
                       <IconAward size={14} /> Sertifikat & Rapor

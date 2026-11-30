@@ -9,7 +9,6 @@ import {
   IconArrow,
   IconChart,
   IconShield,
-  IconSparkle,
   IconTrophy,
   IconUser,
 } from "@/components/icons";
@@ -127,15 +126,12 @@ export default function ProfilPage() {
                       mencatat tindak lanjut pedagogis, dan menyusun draft bahan ajar.
                     </p>
 
-                    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
                       <BtnLink href="/guru" tone="primary" className="w-full">
                         <IconUser size={15} /> Dashboard Murid
                       </BtnLink>
                       <BtnLink href="/analitik" tone="signal" className="w-full">
                         <IconChart size={15} /> Analitik Kelas
-                      </BtnLink>
-                      <BtnLink href="/asisten" tone="ghost" className="w-full">
-                        <IconSparkle size={15} /> Asisten AI Guru
                       </BtnLink>
                     </div>
                   </section>

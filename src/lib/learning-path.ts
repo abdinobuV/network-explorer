@@ -154,12 +154,12 @@ export function getGuidedNextAction(
   if (!hasProcessEvidence) {
     return {
       phase: 4,
-      phaseLabel: "Tahap 4 · Bukti Proses & Literasi AI",
-      title: "Lengkapi 1 Bukti Proses untuk Membuka Sertifikat",
+      phaseLabel: "Tahap 4 · Analitik & Refleksi Belajar",
+      title: "Lengkapi 1 Refleksi Belajar untuk Membuka Sertifikat",
       description:
-        "Skor kuismu sudah tuntas! Tulis 1 refleksi di Cek Pemahaman atau selesaikan 1 kasus di Asisten Belajar AI untuk membuka Sertifikat Kompetensi.",
-      cta: "Buka Asisten Belajar AI",
-      href: "/asisten",
+        "Skor kuismu sudah tuntas! Tulis 1 refleksi pemahaman di Dashboard Learning Analytics atau Cek Pemahaman materi untuk melengkapi bukti proses.",
+      cta: "Buka Learning Analytics",
+      href: "/analitik",
       stepIndex: 11,
       totalSteps,
     };
@@ -300,8 +300,8 @@ export function getJourneyPhases(
     },
     {
       phase: 4,
-      title: "Analitik & Penguatan AI",
-      short: "4. Analitik & AI",
+      title: "Analitik & Refleksi Belajar",
+      short: "4. Learning Analytics",
       href: "/analitik",
       status:
         hasProcess && quizDone
@@ -309,7 +309,7 @@ export function getJourneyPhases(
           : next.phase === 4
             ? "current"
             : "upcoming",
-      detail: hasProcess ? "Bukti proses & analitik siap" : "Tinjau data & refleksi proses",
+      detail: hasProcess ? "Data analitik & refleksi siap" : "Tinjau grafik & tulis refleksi",
     },
     {
       phase: 5,

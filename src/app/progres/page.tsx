@@ -22,7 +22,7 @@ import {
   topoXp,
   XP_PER_LEVEL,
 } from "@/lib/progression";
-import { IconArrow, IconAward, IconChart, IconSparkle, IconTrophy } from "@/components/icons";
+import { IconArrow, IconAward, IconChart, IconTrophy } from "@/components/icons";
 
 export default function ProgresPage() {
   const { xp, done, activity, quizBest, quizAttempts } = useProg();
@@ -93,9 +93,6 @@ export default function ProgresPage() {
                 </BtnLink>
                 <BtnLink href="/analitik" tone="signal" size="sm">
                   <IconChart size={14} /> Dashboard Analitik
-                </BtnLink>
-                <BtnLink href="/asisten" tone="ghost" size="sm">
-                  <IconSparkle size={14} /> Studio AI
                 </BtnLink>
                 <BtnLink href="/cetak" tone="ghost" size="sm">
                   <IconAward size={14} /> Rapor & Sertifikat

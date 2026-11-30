@@ -13,7 +13,7 @@ import { TOPOLOGI } from "@/lib/data";
 import { TOPO_SPECS } from "@/lib/topology-model";
 import { useLearningAnalytics, useProg } from "@/lib/store";
 import { XP, materiKey } from "@/lib/progression";
-import { IconArrow, IconVolume, IconVolumeOff, IconCheck, IconSparkle } from "@/components/icons";
+import { IconArrow, IconVolume, IconVolumeOff, IconCheck } from "@/components/icons";
 import { toast } from "@/lib/toast";
 
 const SUBBAB = ["Cara kerja", "Kelebihan", "Kekurangan", "Cek pemahaman"];
@@ -332,11 +332,11 @@ export default function MateriPage() {
                     Lanjut ke lembar praktik <IconArrow size={14} />
                   </BtnLink>
                   <BtnLink
-                    href={`/asisten?topic=${info.key}`}
+                    href="/analitik"
                     tone="ghost"
                     className="mt-2.5 w-full"
                   >
-                    <IconSparkle size={14} /> Diskusikan di Asisten AI
+                    Lihat Progress di Analitik <IconArrow size={14} />
                   </BtnLink>
                 </div>
               </aside>

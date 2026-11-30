@@ -322,7 +322,8 @@ export default function CetakPage() {
                 {analytics.reflections.length === 0 ? (
                   <p className="mt-2 rounded-md border border-border bg-canvas/50 p-4 text-caption text-ink-3">
                     Belum ada refleksi tertulis. Jawab bagian Cek Pemahaman pada materi atau tulis
-                    kesimpulan mandiri di Asisten Belajar AI untuk melengkapi penilaian proses.
+                    refleksi mandiri di Dashboard Learning Analytics untuk melengkapi penilaian
+                    proses.
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-2.5">
@@ -346,29 +347,22 @@ export default function CetakPage() {
                 )}
               </section>
 
-              {/* Pernyataan Transparansi Penggunaan AI (Pert-12 Slide 24–25) */}
+              {/* Ringkasan Interpretasi Learning Analytics */}
               <section className="mt-6">
                 <h2 className="font-display text-body font-semibold text-ink">
-                  Pernyataan Transparansi Penggunaan AI
+                  Interpretasi &amp; Rekomendasi Learning Analytics
                 </h2>
-                {analytics.aiSessions.length === 0 ? (
-                  <p className="mt-2 rounded-md border border-border bg-canvas/50 p-4 text-caption text-ink-3">
-                    Belum ada penggunaan Asisten AI yang didokumentasikan pada sesi ini. Jika
-                    menggunakan bantuan Generative AI, dokumentasikan melalui Studio AI (/asisten).
-                  </p>
-                ) : (
-                  <div className="mt-3 space-y-2.5">
-                    {analytics.aiSessions.slice(0, 3).map((s) => (
-                      <Callout
-                        key={s.id}
-                        tone="note"
-                        label={`Penggunaan AI (${s.fn}) · Verifikasi ${s.verifiedSteps}/5`}
-                      >
-                        <p className="italic text-ink">“{s.statement}”</p>
-                      </Callout>
-                    ))}
-                  </div>
-                )}
+                <div className="mt-3">
+                  <Callout
+                    tone={summary.predictive.level === "rendah" ? "ok" : "note"}
+                    label={`Status Belajar — ${summary.predictive.label}`}
+                  >
+                    <p className="text-ink-2">{summary.decisionPipeline.interpretation}</p>
+                    <p className="mt-1.5 text-ink">
+                      <strong>Tindak lanjut disarankan:</strong> {summary.decisionPipeline.action}
+                    </p>
+                  </Callout>
+                </div>
               </section>
 
               {/* Jejak belajar */}

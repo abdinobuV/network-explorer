@@ -238,7 +238,6 @@ export default function PengaturanPage() {
                   <ul className="mt-2.5 space-y-2 text-caption">
                     {[
                       ["Dashboard Learning Analytics", "/analitik"],
-                      ["Asisten Belajar AI", "/asisten"],
                       ["Atur ulang kata sandi", "/auth/lupa"],
                       ["Peta misi", "/misi"],
                       ["Sertifikat & rapor belajar", "/cetak"],

@@ -27,7 +27,6 @@ import {
   IconRefresh,
   IconSearch,
   IconShield,
-  IconSparkle,
   IconTrophy,
   IconUser,
   IconWarning,
@@ -210,9 +209,6 @@ export default function GuruDashboardPage() {
                 <Btn tone="ghost" size="sm" onClick={() => window.print()}>
                   <IconPrint size={14} /> Cetak Laporan Kelas (PDF)
                 </Btn>
-                <BtnLink href="/asisten?mode=teacher" tone="ghost" size="sm">
-                  <IconSparkle size={14} /> Asisten AI Guru
-                </BtnLink>
                 <BtnLink href="/analitik" tone="ghost" size="sm">
                   <IconChart size={14} /> Analitik Kelas
                 </BtnLink>
@@ -394,8 +390,8 @@ export default function GuruDashboardPage() {
                                 : `${r.progress.quizBest}/10 (${r.progress.quizAttempts}×)`}
                             </td>
                             <td className="font-mono text-micro">
-                              {r.analytics.reflections.length} refl ·{" "}
-                              {r.analytics.aiSessions.length} AI
+                              {r.analytics.reflections.length} refleksi ·{" "}
+                              {r.analytics.traces.length} jejak
                               {r.certification.eligible && (
                                 <span className="mt-0.5 block text-ok">Sertifikat aktif</span>
                               )}
@@ -530,13 +526,36 @@ export default function GuruDashboardPage() {
                         >
                           {savingNote ? "Menyimpan…" : "Simpan Catatan Guru"}
                         </Btn>
-                        <BtnLink
-                          href={`/asisten?mode=teacher&topic=${selectedStudent.summary.weakestConcept?.concept ?? "ring"}`}
-                          tone="ghost"
-                          size="sm"
-                        >
-                          <IconSparkle size={13} /> Buat Draft Feedback AI
+                        <BtnLink href="/analitik" tone="ghost" size="sm">
+                          <IconChart size={13} /> Bandingkan dengan Analitik Kelas
                         </BtnLink>
+                      </div>
+                    </div>
+
+                    {/* Alur Interpretasi Otomatis Murid (Data -> Informasi -> Interpretasi -> Keputusan) */}
+                    <div>
+                      <p className="text-caption font-semibold text-ink">
+                        Interpretasi Aktivitas Belajar {selectedStudent.name}
+                      </p>
+                      <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                        {(
+                          [
+                            ["1. Data Terekam", selectedStudent.summary.decisionPipeline.data],
+                            ["2. Informasi", selectedStudent.summary.decisionPipeline.information],
+                            ["3. Interpretasi", selectedStudent.summary.decisionPipeline.interpretation],
+                            ["4. Saran Tindak Lanjut", selectedStudent.summary.decisionPipeline.action],
+                          ] as const
+                        ).map(([stepLabel, text]) => (
+                          <div
+                            key={stepLabel}
+                            className="rounded-md border border-border-3 bg-canvas/60 p-3 text-micro"
+                          >
+                            <p className="font-mono font-semibold text-signal-bright">
+                              {stepLabel}
+                            </p>
+                            <p className="mt-1 leading-relaxed text-ink-2">{text}</p>
+                          </div>
+                        ))}
                       </div>
                     </div>
 
@@ -600,16 +619,16 @@ export default function GuruDashboardPage() {
                     {/* Bukti Proses & Refleksi */}
                     <div>
                       <p className="text-caption font-semibold text-ink">
-                        Bukti Proses, Refleksi &amp; Transparansi AI
+                        Refleksi Pemahaman &amp; Jejak Aktivitas Terbaru
                       </p>
-                      {selectedStudent.analytics.reflections.length === 0 &&
-                      selectedStudent.analytics.aiSessions.length === 0 ? (
+                      {selectedStudent.analytics.reflections.length === 0 ? (
                         <p className="mt-2 text-caption text-ink-3">
-                          Murid ini belum mencatat refleksi tertulis atau sesi transparansi AI.
+                          Murid ini belum mencatat refleksi tertulis pada Cek Pemahaman atau
+                          Dashboard Analitik.
                         </p>
                       ) : (
                         <ul className="mt-2 space-y-2">
-                          {selectedStudent.analytics.reflections.slice(0, 3).map((ref) => (
+                          {selectedStudent.analytics.reflections.slice(0, 4).map((ref) => (
                             <li
                               key={ref.id}
                               className="rounded-md border border-border-3 bg-canvas/60 p-3 text-caption"
@@ -618,17 +637,6 @@ export default function GuruDashboardPage() {
                                 {ref.context}
                               </p>
                               <p className="mt-1 text-ink-2">“{ref.text}”</p>
-                            </li>
-                          ))}
-                          {selectedStudent.analytics.aiSessions.slice(0, 2).map((ai) => (
-                            <li
-                              key={ai.id}
-                              className="rounded-md border border-signal/35 bg-signal-tint/40 p-3 text-caption"
-                            >
-                              <p className="font-mono text-micro text-signal-bright">
-                                Transparansi AI ({ai.fn}) · Verifikasi {ai.verifiedSteps}/5
-                              </p>
-                              <p className="mt-1 italic text-ink-2">“{ai.statement}”</p>
                             </li>
                           ))}
                         </ul>
